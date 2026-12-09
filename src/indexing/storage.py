@@ -44,3 +44,13 @@ def load_case_metadata(path):
     with open(path, "rb") as f:
         return pickle.load(f)
 
+
+def save_citation_graph(graph, path):
+    with open(path, "wb") as f:
+        pickle.dump(graph, f)
+
+
+def load_citation_graph(path):
+    with open(path, "rb") as f:
+        return pickle.load(f)
+

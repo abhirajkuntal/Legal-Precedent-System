@@ -4,18 +4,22 @@ from src.indexing.faiss_index import FaissIndexer
 from src.indexing.storage import (
     save_chunks,
     save_embeddings,
-    save_faiss_index
+    save_faiss_index,
+    save_case_metadata,
+    save_citation_graph,
 )
 
 from src.artifacts.artifact_paths import (
     CHUNKS,
     EMBEDDINGS,
-    FAISS_INDEX
+    FAISS_INDEX,
+    CASE_METADATA,
+    CITATION_GRAPH,
 )
 
 from src.artifacts.case_metadata_builder import CaseMetadataBuilder
-from src.indexing.storage import save_case_metadata
-from src.artifacts.artifact_paths import CASE_METADATA
+from src.graph.citation_graph import CitationGraph
+from src.graph.citation_resolver import CitationResolver
 
 class ArtifactBuilder:
 
@@ -66,15 +70,24 @@ class ArtifactBuilder:
 
         return metadata
 
+    def build_citation_graph(self, cases):
+        resolver = CitationResolver(cases)
+        graph = CitationGraph(resolver=resolver)
+        for case in cases:
+            graph.add_case(case)
+        return graph
+
     # -----------------------------
     # STEP 4: SAVE EVERYTHING
     # -----------------------------
     def save(self, chunks, embeddings, index, cases):
 
         metadata = self.build_case_metadata(cases)
+        citation_graph = self.build_citation_graph(cases)
 
         save_chunks(chunks, str(CHUNKS))
         save_embeddings(embeddings, str(EMBEDDINGS))
         save_faiss_index(index, str(FAISS_INDEX))
-        save_case_metadata(metadata, str(CASE_METADATA))    
+        save_case_metadata(metadata, str(CASE_METADATA))
+        save_citation_graph(citation_graph, str(CITATION_GRAPH))
 

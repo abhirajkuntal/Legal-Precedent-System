@@ -1,4 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
+
+    // --- FIX (BUG 4): Centralized API base URL ---
+    // Update this ONE constant when your ngrok tunnel URL changes.
+    // For local development, switch to: 'http://127.0.0.1:8000'
+    const API_BASE = 'https://defeat-sessions-slip.ngrok-free.dev';
+    //const API_BASE = 'http://127.0.0.1:8000';
     
     // --- 1. SCROLL REVEAL ANIMATIONS ---
     const observerOptions = {
@@ -165,11 +171,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 800);
 
             try {
-                // Actual local endpoint
-                //const response = await fetch('http://127.0.0.1:8000/search', {
-                const response = await fetch('https://defeat-sessions-slip.ngrok-free.dev/search', { 
+                const response = await fetch(`${API_BASE}/search`, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json',
+                        "ngrok-skip-browser-warning":"69420"},
                     body: JSON.stringify({
                         query: query,
                         court: court || null,
@@ -211,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.style.animationDelay = `${index * 0.1}s`;
                 
                 const analysis = res.analysis || {};
-                const categoryName = analysis.category || 'Uncategorized';
+                // const categoryName = analysis.category || 'Uncategorized';
 
                 const createBlock = (label, text) => text ? 
                     `<span class="legal-label">${label}</span><div class="legal-text">${text}</div>` : '';
@@ -219,8 +224,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 card.innerHTML = `
                     <h3>${index + 1}. ${res.case_metadata.title}</h3>
                     <div class="result-meta">
-                        ${res.case_metadata.court} • ${res.case_metadata.decision_year} • 
-                        <strong>Category:</strong> ${categoryName}
+                        ${res.case_metadata.court} • ${res.case_metadata.decision_year}
+                        <!-- • <strong>Category:</strong> ${/* categoryName */ ''} -->
                     </div>
                     
                     <div class="hover-summary">

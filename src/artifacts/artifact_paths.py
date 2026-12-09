@@ -1,11 +1,9 @@
 from pathlib import Path
 
-ARTIFACT_DIR = Path("storage/artifacts")
-
-CHUNKS = ARTIFACT_DIR / "chunks.pkl"
-
-EMBEDDINGS = ARTIFACT_DIR / "chunk_embeddings.npy"
-
-FAISS_INDEX = ARTIFACT_DIR / "chunk_faiss.index"
-
-CASE_METADATA = ARTIFACT_DIR / "case_metadata.pkl"
+ARTIFACTS_DIR = Path("/mnt/windows/artifacts")
+CHUNK_DIR = ARTIFACTS_DIR / "chunks"
+FAISS_INDEX_PATH = ARTIFACTS_DIR / "faiss_index"
+FAISS_INDEX = FAISS_INDEX_PATH / "faiss.index"
+DB_PATH = CHUNK_DIR / "chunks.db"
+MASTER_METADATA_PATH = ARTIFACTS_DIR / "metadata"
+MASTER_METADATA = MASTER_METADATA_PATH / "case_metadata.json"

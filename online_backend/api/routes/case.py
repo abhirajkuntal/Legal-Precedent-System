@@ -10,7 +10,7 @@ router = APIRouter(
 
 
 @router.get("/{case_id}")
-def get_case(case_id: int):
+def get_case(case_id: str):
 
     case = service.get_case(case_id)
 

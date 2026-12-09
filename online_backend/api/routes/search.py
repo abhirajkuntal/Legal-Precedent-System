@@ -11,11 +11,13 @@ def search_cases(request: SearchRequest):
 
     results = service.search(
         query=request.query,
-        #top_k=request.top_k,
+        top_k=request.top_k,
         court=request.court,
         jurisdiction=request.jurisdiction,
         judge=request.judge,
-        category=request.category
+        category=request.category,
+        start_year=request.start_year,
+        end_year=request.end_year,
     )
 
     return results

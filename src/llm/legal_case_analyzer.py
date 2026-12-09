@@ -1,103 +1,55 @@
+import os
 import json
-import time
-import ollama
+import google.generativeai as genai
+
 
 class LegalCaseAnalyzer:
+    def __init__(self):
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            print("[WARNING] GEMINI_API_KEY environment variable not set!")
 
-    def __init__(
-        self,
-        model_name="qwen2.5:7b"
-    ):
+        genai.configure(api_key=api_key)
+        self.model = genai.GenerativeModel(
+            "models/gemini-flash-lite-latest",
+            generation_config={"response_mime_type": "application/json"},
+        )
 
-        self.model_name = model_name
-
-    def analyze_case(
-        self,
-        chunk_text
-
-    ):
-
+    def analyze_case(self, chunk_text):
         prompt = f"""
-You are an expert legal analyst.
+        You are an expert legal analyst.
+        Analyze the following legal case excerpt.
 
-Analyze the following legal case excerpt.
+        Extract:
+        1. legal_issue
+        2. holding
+        3. procedural_posture
+        4. reasoning
+        5. category ( Must be one of : [Criminal Law, Contract Law, Tort Law, Constitutional Law, Bankruptcy, Property Law, Other] ) - Or any other relevant category
 
-Extract:
+        Return ONLY valid JSON using this exact schema:
+        {{
+            "legal_issue": "string",
+            "holding": "string",
+            "procedural_posture": "string",
+            "reasoning": "string",
+            "category": "string"
+        }}
 
-1. legal_issue
-2. holding
-3. procedural_posture
-4. reasoning
-
-Return ONLY valid JSON.
-
-Do not use markdown.
-Do not explain.
-Do not wrap in ```json.
-
-Example:
-
-{{
-    "legal_issue":
-        "Whether misuse of confidential information constitutes breach of fiduciary duty.",
-
-    "holding":
-        "The court held that misuse of confidential information may constitute a breach of fiduciary duty.",
-
-    "procedural_posture":
-        "Appeal from lower court dismissal.",
-
-    "reasoning":
-        "Employees owe fiduciary duties regarding confidential corporate information."
-}}
-
-Case excerpt:
-
-{chunk_text[:1000]}
-"""
-
-        response = ollama.chat(
-            model=self.model_name,
-            messages=[
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ]
-        )
-
-        content = (
-            response["message"]["content"]
-        )
-
+        Case excerpt:
+        {chunk_text[:1500]}
+        """
 
         try:
-
-            content = content.strip()
-
-            if "```json" in content:
-
-                content = (
-                    content
-                    .replace("```json", "")
-                    .replace("```", "")
-                    .strip()
-                )
-
-            start = content.find("{")
-            end = content.rfind("}") + 1
-
-            content = content[start:end]
-
-            parsed = json.loads(content)
-
+            response = self.model.generate_content(prompt)
+            parsed = json.loads(response.text)
             return parsed
 
-        except Exception:
-
+        except Exception as e:
+            print(f"[ERROR] LegalCaseAnalyzer failed: {e}")
             return {
                 "legal_issue": "",
                 "holding": "",
                 "procedural_posture": "",
-                "reasoning": ""
+                "reasoning": "",
             }
