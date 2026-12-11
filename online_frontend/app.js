@@ -31,16 +31,21 @@ document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('scroll', () => {
         let current = '';
         sections.forEach(section => {
+            const id = section.getAttribute('id');
+            if (!id) return;
             const sectionTop = section.offsetTop;
             const sectionHeight = section.clientHeight;
             if (scrollY >= (sectionTop - sectionHeight / 3)) {
-                current = section.getAttribute('id');
+                current = id;
             }
         });
 
+        if (!current) return;
+
         navLinks.forEach(link => {
+            const href = link.getAttribute('href') || '';
             link.classList.remove('active');
-            if (link.getAttribute('href').includes(current)) {
+            if (href.includes(current)) {
                 link.classList.add('active');
             }
         });
